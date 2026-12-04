@@ -1,0 +1,13 @@
+{
+  "name": "engine-forge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/selftest.mjs && node test-engine-physics.mjs",
+    "serve": "python3 -m http.server 4173",
+    "browser-check": "node tools/browser-check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

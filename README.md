@@ -1,6 +1,10 @@
 # Engine Forge
 
-Engine Forge is a static browser game. It has no build step, account, backend, or analytics.
+Engine Forge is a static browser engine-design and dyno game. It has no build step, account,
+backend, analytics, paywall, or runtime CDN dependency.
+
+The current rebuild uses a full-screen garage, a live bottom hub, self-hosted Three.js, a
+procedural engine assembly, and a fixed-step physics worker.
 
 ## Run locally
 
@@ -10,19 +14,32 @@ Serve this directory over HTTP (service workers do not work from `file://`):
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>. The game saves the current engine spec in local storage and provides JSON import/export controls.
+Open <http://localhost:8000>. The game saves the current engine spec in local storage and provides
+JSON, GLB, STL, CSV, and PNG export controls.
 
 ## Deploy
 
-Publish the repository root as static files with a host such as GitHub Pages. Keep `index.html`, `engine-dynamics.js`, `enginePhysics.js`, `enginePhysicsRuntime.js`, `engineSpec.js`, and `sw.js` at the same path.
+Publish the repository root as static files with a host such as GitHub Pages. Keep `index.html`,
+`main.js`, `catalog.js`, `enginePhysics.js`, `state/spec.js`, `physics/worker.js`,
+`scene/`, `ui/`, `styles/`, `audio/`, `vendor/`, and `sw.js` at the same paths.
 
-The service worker caches the app shell and local JavaScript after its first successful load. The 3D studio currently loads Three.js and its controls/environment modules from `esm.sh`, so 3D rendering still requires network access and is not available offline. The rest of the app does not need a backend.
+The service worker caches the app shell and all local JavaScript, CSS, Three.js modules, and assets
+after the first successful load. Three.js is vendored locally; the game does not request packages
+from a CDN at runtime.
 
 ## Tests
 
-Run the physics/spec self-test and regression scripts with Node.js:
+Run the physics/spec suite with Node.js:
 
 ```sh
-node tools/selftest.mjs
-for test in test-*.cjs; do node "$test"; done
+npm test
+```
+
+Run the headless browser smoke suite while the static server is running:
+
+```sh
+npm run serve
+# In a second terminal
+npx playwright install chromium
+npm run browser-check
 ```

@@ -1,13 +1,40 @@
 "use strict";
 
-const CACHE_NAME = "engine-forge-static-v1";
+const CACHE_NAME = "engine-forge-static-v2";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./engine-dynamics.js",
+  "./main.js",
+  "./catalog.js",
   "./enginePhysics.js",
-  "./enginePhysicsRuntime.js",
-  "./engineSpec.js",
+  "./assets/favicon.svg",
+  "./assets/parts/manifest.json",
+  "./styles/tokens.css",
+  "./styles/app.css",
+  "./state/spec.js",
+  "./ui/hub.js",
+  "./ui/hud.js",
+  "./ui/topbar.js",
+  "./ui/toasts.js",
+  "./audio/engine-sound.js",
+  "./tools/export.js",
+  "./physics/adapter.js",
+  "./physics/worker.js",
+  "./scene/frame.js",
+  "./scene/garage.js",
+  "./scene/materials.js",
+  "./scene/resolver.js",
+  "./scene/generators/block.js",
+  "./scene/generators/head.js",
+  "./scene/generators/rotating.js",
+  "./scene/generators/intake.js",
+  "./scene/generators/exhaust.js",
+  "./scene/generators/ancillaries.js",
+  "./vendor/three/build/three.module.js",
+  "./vendor/three/examples/jsm/controls/OrbitControls.js",
+  "./vendor/three/examples/jsm/loaders/GLTFLoader.js",
+  "./vendor/three/examples/jsm/exporters/GLTFExporter.js",
+  "./vendor/three/examples/jsm/exporters/STLExporter.js",
 ];
 
 self.addEventListener("install", (event) => {

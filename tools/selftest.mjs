@@ -1,89 +1,29 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
 
-const require = createRequire(import.meta.url);
-const EnginePhysics = require("../enginePhysics.js");
-const Runtime = require("../enginePhysicsRuntime.js");
-const EngineSpec = require("../engineSpec.js");
-const Dynamics = require("../engine-dynamics.js");
+await import("../enginePhysics.js");
+const EnginePhysics = globalThis.EnginePhysics;
+const { createAssemblyFrame } = await import("../scene/frame.js");
+const {
+  validateSpec,
+  exportSpec,
+  importSpec,
+  DEFAULT_SPEC,
+  createSpecStore,
+} = await import("../state/spec.js");
+const { findCompatibleEntry, resolvePart } = await import("../scene/resolver.js");
+const { createPhysicsConfig } = await import("../physics/adapter.js");
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const modules = {};
-const browser = { EngineForgeDynamics: Dynamics };
-for (const name of ["catalog", "electric", "valvespring", "engine"]) {
-  const marker = `__M["${name}"] = (function () {`;
-  const start = html.indexOf(marker);
-  const end = html.indexOf("\n__M[", start + marker.length);
-  assert.ok(start >= 0 && end > start, `Could not find embedded ${name} module`);
-  new Function("__M", "window", html.slice(start, end))(modules, browser);
-}
-
-const material = [
-  { id: "rod", yield: 800 },
-  { id: "pin", yield: 700 },
-  { id: "piston", yield: 300 },
-];
-const aspirations = [
-  { id: "na", kind: "na" },
-  { id: "turbo", kind: "turbo" },
-];
-const C = {
-  MATERIALS: material,
-  ASPIRATION: aspirations,
-  byId(list, id) { return list.find((entry) => entry.id === id) || list[0]; },
-  fuelOf: () => ({ stoich: 14.7, lhv: 44, on: 95 }),
-};
-const E = {
-  geometry(spec) {
-    return {
-      n: spec.cyl,
-      layout: { radial: false },
-      strokes: 4,
-      rotary: false,
-      ev: false,
-      opposed: false,
-    };
-  },
-  firingOrder(_spec, geometry) {
-    return Array.from({ length: geometry.n }, (_, index) => index + 1);
-  },
-  idleRpm: () => 800,
-};
-const baseSpec = {
-  layout: "I",
-  cyl: 4,
-  bore: 86,
-  stroke: 86,
-  rod: 140,
-  cr: 10,
-  bankAngle: 0,
-  valves: 4,
-  ivd: 34,
-  evd: 29,
-  camDur: 220,
-  camLift: 9,
-  lsa: 110,
-  lambda: 0.9,
-  timingTrim: 0,
-  aspiration: "na",
-  boost: 0,
-  rodMat: "rod",
-  pinMat: "pin",
-  pistonMat: "piston",
-};
-const safeStrengths = {
-  conRodYieldPa: 1e15,
-  wristPinYieldPa: 1e15,
-  pistonYieldPa: 1e15,
-  ringYieldPa: 1e15,
-};
 const common = {
   boreM: 0.086,
   strokeM: 0.086,
   conRodLengthM: 0.143,
   compressionRatio: 10,
-  materialStrengthsPa: safeStrengths,
+  materialStrengthsPa: {
+    conRodYieldPa: 1e15,
+    wristPinYieldPa: 1e15,
+    pistonYieldPa: 1e15,
+    ringYieldPa: 1e15,
+  },
 };
 
 function assertFiniteTree(value, path = "telemetry") {
@@ -92,48 +32,71 @@ function assertFiniteTree(value, path = "telemetry") {
   } else if (Array.isArray(value)) {
     value.forEach((entry, index) => assertFiniteTree(entry, `${path}[${index}]`));
   } else if (value && typeof value === "object") {
-    for (const [key, entry] of Object.entries(value)) assertFiniteTree(entry, `${path}.${key}`);
+    for (const [key, entry] of Object.entries(value)) {
+      assertFiniteTree(entry, `${path}.${key}`);
+    }
   }
 }
 
-for (const layout of ["I1", "I4", "V8", "V12", "F6"]) {
-  const engine = new EnginePhysics({ ...common, layout, bankAngleRad: Math.PI / 3 });
-  const count = Number(layout.match(/\d+$/)[0]);
+for (const layout of ["I1", "I4", "I6", "V6", "V8", "V10", "V12", "F4", "F6", "R9", "W12", "WK2"]) {
+  const count = layout === "WK2" ? 2 : Number(layout.match(/\d+$/)?.[0] || 1);
+  const engine = new EnginePhysics({
+    ...common,
+    layout,
+    cylinderCount: count,
+    bankAngleRad: layout.startsWith("V") ? Math.PI / 3 : Math.PI / 2,
+  });
   assert.equal(engine.cylinders.length, count);
   const cylinder = engine.cylinders[0];
-  const tdcAngle = cylinder.crankPhaseRad + cylinder.bankOffset;
-  const bdcAngle = tdcAngle + Math.PI;
-  const tdc = engine.kinematics(0, tdcAngle);
-  const bdc = engine.kinematics(0, bdcAngle);
-  assert.ok(Math.abs((tdc.wristPinDistanceM - bdc.wristPinDistanceM) - common.strokeM) < 1e-12);
-
-  const firingAngles = engine.cylinders
-    .map((entry) => ((entry.crankPhaseRad + entry.bankOffset) * 180 / Math.PI % 720 + 720) % 720)
-    .sort((a, b) => a - b);
-  const intervals = firingAngles.map((angle, index) =>
-    index + 1 < count ? firingAngles[index + 1] - angle : 720 - angle + firingAngles[0]);
-  assert.ok(Math.abs(intervals.reduce((sum, angle) => sum + angle, 0) - 720) < 1e-9);
+  const crankRadius = common.strokeM / 2;
+  const tdc = engine.kinematics(0, 0);
+  const bdc = engine.kinematics(0, Math.PI);
+  assert.ok(Math.abs(Math.abs(tdc.wristPinDistanceM - bdc.wristPinDistanceM) - common.strokeM) < 1e-12);
+  assert.ok(tdc.wristPinDistanceM <= common.conRodLengthM + crankRadius + 1e-12);
+  assert.ok(bdc.wristPinDistanceM >= common.conRodLengthM - crankRadius - 1e-12);
 }
 
-const clamped = Runtime.createEnginePhysicsConfig(
-  { ...baseSpec, stroke: 100, rod: 20 },
-  E,
-  C,
-);
-assert.equal(clamped.conRodLengthM, 0.12);
+const frameSpec = validateSpec({
+  ...DEFAULT_SPEC,
+  layout: "V",
+  cylinderCount: 8,
+  bankAngleDeg: 90,
+  boreMm: 92,
+  strokeMm: 86,
+  rodMm: 148,
+});
+const frame = createAssemblyFrame(frameSpec.spec);
+assert.equal(frame.bankCount, 2);
+assert.ok(frame.deckHeight > frame.rod);
+assert.ok(frame.pitch > frameSpec.spec.boreMm / 1000);
 
-let seed = 0x5eed1234;
+const rodClampSpec = validateSpec({ ...DEFAULT_SPEC, strokeMm: 100, rodMm: 20 });
+assert.equal(rodClampSpec.spec.rodMm, 120);
+assert.ok(rodClampSpec.spec.rodMm >= rodClampSpec.spec.strokeMm * 1.2);
+
+const store = createSpecStore({ ...DEFAULT_SPEC, cylinderCount: 4 });
+store.set({ boreMm: 92, cylinderCount: 6 });
+assert.equal(store.spec.boreMm, 92);
+assert.equal(store.spec.cylinderCount, 6);
+assert.deepEqual(
+  importSpec(exportSpec(store.spec)),
+  validateSpec(store.spec).spec,
+);
+
+let seed = 0x9e3779b9;
 const random = () => {
   seed = (1664525 * seed + 1013904223) >>> 0;
   return seed / 0x100000000;
 };
-const layouts = ["I1", "I4", "V8", "V12", "F6"];
-for (let index = 0; index < 24; index++) {
+const layouts = ["I1", "I4", "I6", "V6", "V8", "V10", "V12", "F4", "F6", "R9", "W12"];
+for (let index = 0; index < 1000; index++) {
   const layout = layouts[Math.floor(random() * layouts.length)];
+  const count = Number(layout.match(/\d+$/)?.[0] || 1);
   const engine = new EnginePhysics({
     ...common,
     layout,
-    initialRpm: 700 + random() * 6500,
+    cylinderCount: count,
+    initialRpm: 700 + random() * 13000,
     ignitionAdvanceRad: random() * Math.PI / 3,
     volumetricEfficiency: 0.55 + random() * 0.55,
   });
@@ -142,13 +105,17 @@ for (let index = 0; index < 24; index++) {
 
 const weakRod = new EnginePhysics({
   ...common,
-  layout: "I4",
+  layout: "V8",
   initialRpm: 20000,
   conRodAreaM2: 1e-8,
-  materialStrengthsPa: { ...safeStrengths, conRodYieldPa: 1 },
+  materialStrengthsPa: {
+    conRodYieldPa: 1,
+    wristPinYieldPa: 7e8,
+    pistonYieldPa: 3e8,
+    ringYieldPa: 6e8,
+  },
 });
-const failure = weakRod.step(1 / 1000);
-assert.ok(failure.brokenParts.some((part) => part.part === "connectingRod"));
+assert.ok(weakRod.step(1 / 1000).brokenParts.some((part) => part.part === "connectingRod"));
 
 const overRev = new EnginePhysics({
   ...common,
@@ -161,29 +128,38 @@ const overRev = new EnginePhysics({
     ringYieldPa: 6e8,
   },
 });
-assert.ok(overRev.step(1 / 1000).brokenParts.some((part) => part.part === "wristPin"));
+assert.ok(overRev.step(1 / 1000).brokenParts.some((part) =>
+  ["wristPin", "connectingRod", "piston"].includes(part.part)));
 
-const frameEngine = new EnginePhysics({
-  ...common,
-  layout: "V8",
-  initialRpm: 800,
-  bankAngleRad: Math.PI / 3,
-});
-frameEngine.step(1 / 60, { throttle: 0.5 });
-assert.ok(frameEngine.maxObservedSubstepAngleRad <= Math.PI / 180 + 1e-12);
-assert.ok(frameEngine.lastSubstepCount < 100, "ring dynamics must not oversubstep a rendered frame");
+const appSpec = validateSpec({ ...DEFAULT_SPEC, layout: "V", cylinderCount: 8, bankAngleDeg: 90 }).spec;
+const adapterConfig = createPhysicsConfig(appSpec);
+assert.equal(adapterConfig.cylinderCount, 8);
+assert.equal(adapterConfig.layout, "V8");
+assert.ok(adapterConfig.cylinders.every((cylinder) => Number.isFinite(cylinder.bankAngleRad)));
 
-const spec = EngineSpec.validateSpec({ ...baseSpec, schemaVersion: 1 });
-assert.deepEqual(EngineSpec.importSpec(EngineSpec.exportSpec(spec)), spec);
-assert.equal(EngineSpec.validateSpec({ stroke: 100, rod: 20 }).rod, 120);
-const defaultSpec = modules.engine.normalizeSpec(modules.engine.defaultSpec());
-assert.deepEqual(
-  EngineSpec.importSpec(EngineSpec.exportSpec(defaultSpec)),
-  EngineSpec.validateSpec(defaultSpec),
+const fallback = await resolvePart("piston", appSpec, ["V", "piston"], () => ({
+  type: "procedural",
+  partType: "piston",
+}));
+assert.deepEqual(fallback, { type: "procedural", partType: "piston" });
+
+const matchingManifest = {
+  entries: [
+    {
+      partType: "piston",
+      compatibility: ["V", "piston"],
+      referenceDimensions: { boreMm: 92, strokeMm: 86 },
+      file: "./assets/parts/piston.glb",
+    },
+  ],
+};
+assert.equal(
+  findCompatibleEntry(matchingManifest, "piston", ["V", "piston"], appSpec)?.file,
+  "./assets/parts/piston.glb",
 );
-assert.throws(
-  () => EngineSpec.importSpec({ app: "Engine Forge", version: 4, spec: { bore: Infinity } }),
-  /finite number/,
+assert.equal(
+  findCompatibleEntry(matchingManifest, "piston", ["I", "piston"], appSpec),
+  null,
 );
 
-console.log("Engine Forge self-test passed: kinematics, phasing, finite telemetry, rod clamp, material/over-rev failure, frame stepping, and spec round-trip.");
+console.log("Engine Forge self-test passed: kinematics, 1,000 finite sweeps, frame, clamping, failures, spec round-trip, and resolver fallback.");

@@ -58,16 +58,31 @@
 
   function layoutDescription(config) {
     const layout = String(config.layout || "I4").toUpperCase();
-    const match = /^(I|V|F|BOXER|FLAT)[-_ ]?(\d+)$/.exec(layout);
-    const aliases = { INLINE: "I", I: "I", V: "V", F: "F", FLAT: "F", BOXER: "F" };
-    const type = match ? (match[1] === "BOXER" || match[1] === "FLAT" ? "F" : match[1]) : aliases[layout];
-    const defaultCount = match ? Number(match[2]) : type === "V" ? 8 : type === "F" ? 4 : 4;
+    const match = /^([A-Z]+)[-_ ]?(\d+)$/.exec(layout);
+    const aliases = {
+      INLINE: "I", I: "I", V: "V", F: "F", FLAT: "F", BOXER: "B",
+      B: "B", W: "W", W3: "W3", X: "X", H: "H", U: "U", SQ: "SQ",
+      AX: "AX", R: "R", RADIAL: "R", OP: "OP", D: "D",
+      WK: "WK", ROTARY: "WK", EV: "EV", ELECTRIC: "EV",
+    };
+    const type = match ? aliases[match[1]] || match[1] : aliases[layout] || "I";
+    const defaultCount = match && match[2]
+      ? Number(match[2])
+      : type === "V" ? 8
+        : type === "B" || type === "F" ? 4
+          : type === "WK" ? 2
+            : type === "R" ? 9
+              : type === "EV" ? 0
+                : 4;
     const count = config.cylinderCount === undefined ? defaultCount : config.cylinderCount;
-    if (!["I", "V", "F"].includes(type)) throw new RangeError("layout must be I, V, Flat/Boxer, or an I/V/F layout such as V8");
-    if (!Number.isInteger(count) || count < 1 || count > 16) throw new RangeError("cylinderCount must be an integer from 1 to 16");
-    if (type === "I" && count > 16) throw new RangeError("Inline layouts support I1 through I16");
-    if (type === "V" && ![6, 8, 10, 12].includes(count)) throw new RangeError("V layouts support V6, V8, V10, and V12");
-    if (type === "F" && ![4, 6].includes(count)) throw new RangeError("Flat/Boxer layouts support Flat-4 and Flat-6");
+    if (!["I", "V", "F", "B", "W", "W3", "X", "H", "U", "SQ", "AX", "R", "OP", "D", "WK", "EV"].includes(type)) {
+      throw new RangeError(`Unsupported engine layout: ${layout}`);
+    }
+    if (type === "EV") {
+      if (!Number.isInteger(count) || count < 0 || count > 64) throw new RangeError("EV cylinderCount must be an integer from 0 to 64");
+    } else if (!Number.isInteger(count) || count < 1 || count > 64) {
+      throw new RangeError("cylinderCount must be an integer from 1 to 64");
+    }
     return { type, count, label: layout };
   }
 
@@ -94,16 +109,27 @@
     return Array.from({ length: description.count }, (_, index) => {
       const raw = supplied ? supplied[index] || {} : {};
       let bankIndex = raw.bankIndex;
-      if (bankIndex === undefined) bankIndex = description.type === "I" ? 0 : index % 2;
-      if (!Number.isInteger(bankIndex) || bankIndex < 0 || bankIndex > 1) throw new RangeError(`cylinders[${index}].bankIndex must be 0 or 1`);
+      if (bankIndex === undefined) {
+        if (description.type === "I" || description.type === "SQ" || description.type === "AX" || description.type === "OP" || description.type === "WK" || description.type === "EV") bankIndex = 0;
+        else if (description.type === "V" || description.type === "F" || description.type === "B") bankIndex = index % 2;
+        else if (description.type === "W3") bankIndex = index % 3;
+        else if (description.type === "W" || description.type === "X" || description.type === "D") bankIndex = index % 4;
+        else if (description.type === "H" || description.type === "U") bankIndex = index % 2;
+        else bankIndex = 0;
+      }
+      if (!Number.isInteger(bankIndex) || bankIndex < 0 || bankIndex > 15) throw new RangeError(`cylinders[${index}].bankIndex is out of range`);
       let bankAngleRad;
       if (raw.bankAngleRad !== undefined) bankAngleRad = finite(raw.bankAngleRad, `cylinders[${index}].bankAngleRad`);
       else if (config.bankAngles) bankAngleRad = finite(config.bankAngles[index], `bankAngles[${index}]`);
-      else if (description.type === "I") bankAngleRad = 0;
-      else if (description.type === "F") bankAngleRad = bankIndex === 0 ? -PI / 2 : PI / 2;
-      else bankAngleRad = (bankIndex === 0 ? -1 : 1) * bankAngle / 2;
+      else if (description.type === "I" || description.type === "SQ" || description.type === "AX" || description.type === "OP" || description.type === "WK" || description.type === "EV") bankAngleRad = 0;
+      else if (description.type === "F" || description.type === "B") bankAngleRad = bankIndex === 0 ? -PI / 2 : PI / 2;
+      else if (description.type === "V") bankAngleRad = (bankIndex === 0 ? -1 : 1) * bankAngle / 2;
+      else if (description.type === "R") bankAngleRad = TAU * index / Math.max(1, description.count);
+      else if (description.type === "W" || description.type === "X") bankAngleRad = (-1.5 + bankIndex) * bankAngle / 2;
+      else if (description.type === "W3" || description.type === "D") bankAngleRad = (-1 + bankIndex) * bankAngle / 2;
+      else bankAngleRad = bankIndex === 0 ? -bankAngle / 2 : bankAngle / 2;
       const bankOffset = raw.bankOffsetRad === undefined
-        ? bankAngleRad
+        ? 0
         : finite(raw.bankOffsetRad, `cylinders[${index}].bankOffsetRad`);
       const phase = raw.crankPhaseRad === undefined ? -fireRank[index] * cycleRad / description.count : finite(raw.crankPhaseRad, `cylinders[${index}].crankPhaseRad`);
       const bore = raw.boreM === undefined ? (config.boreM === undefined ? 0.086 : config.boreM) : raw.boreM;
@@ -362,12 +388,12 @@
       const mass = this.ambientPressurePa * cylinder.volumeM3 / (this.gasConstantJPerKgK * this.ambientTemperatureK);
       cylinder.airMassKg = mass * this.volumetricEfficiency;
       cylinder.residualMassKg = mass - cylinder.airMassKg;
-      cylinder.localAngleRad = modulo(this.crankAngleRad - cylinder.crankPhaseRad - cylinder.bankOffset, this.cycleAngleRad);
+      cylinder.localAngleRad = modulo(this.crankAngleRad - cylinder.crankPhaseRad, this.cycleAngleRad);
       cylinder.temperatureK = this.ambientTemperatureK;
       cylinder.pressurePa = (cylinder.airMassKg + cylinder.residualMassKg) * this.gasConstantJPerKgK * cylinder.temperatureK / cylinder.volumeM3;
       cylinder.peakPressurePa = cylinder.pressurePa;
       const ignitionTheta = this.cycleAngleRad - this.ignitionAdvanceRad;
-      cylinder.cycleIndex = Math.floor((this.crankAngleRad - cylinder.crankPhaseRad - cylinder.bankOffset - ignitionTheta) / this.cycleAngleRad);
+      cylinder.cycleIndex = Math.floor((this.crankAngleRad - cylinder.crankPhaseRad - ignitionTheta) / this.cycleAngleRad);
       cylinder.intakeValveLiftM = valveLiftAt(cylinder.localAngleRad, cylinder.intake, this.cycleAngleRad);
       cylinder.exhaustValveLiftM = valveLiftAt(cylinder.localAngleRad, cylinder.exhaust, this.cycleAngleRad);
       cylinder.exhaustPulseKgPerS = 0;
@@ -406,7 +432,7 @@
 
     kinematics(cylinderIndex, crankAngleRad) {
       const c = this._cylinder(cylinderIndex);
-      const theta = finite(crankAngleRad, "crankAngleRad") - c.crankPhaseRad - c.bankOffset;
+      const theta = finite(crankAngleRad, "crankAngleRad") - c.crankPhaseRad;
       const r = c.crankRadiusM, l = c.rodM, omega = this.angularVelocityRadPerS;
       const sin = Math.sin(theta), cos = Math.cos(theta);
       const root = Math.sqrt(Math.max(Number.EPSILON, l * l - (r * sin) ** 2));
@@ -492,7 +518,7 @@
     }
 
     _updateCylinder(cylinder, crankAngleRad, deltaAngleRad, dt, manifoldInletPa, turboBackpressurePa) {
-      const thetaBefore = crankAngleRad - cylinder.crankPhaseRad - cylinder.bankOffset;
+      const thetaBefore = crankAngleRad - cylinder.crankPhaseRad;
       const thetaAfter = thetaBefore + deltaAngleRad;
       const kin = this.kinematics(cylinder.index, crankAngleRad + deltaAngleRad);
       const forceKin = this.kinematics(cylinder.index, crankAngleRad + deltaAngleRad * 0.5);
@@ -981,7 +1007,7 @@
           ringStressPa: c.ringStressPa,
           exhaustPulseMassFlow: c.failed ? 0 : c.exhaustPulseKgPerS,
           cylinderVolumeM3: c.volumeM3,
-          localCrankAngleRad: modulo(this.crankAngleRad - c.crankPhaseRad - c.bankOffset, cycleRad),
+          localCrankAngleRad: modulo(this.crankAngleRad - c.crankPhaseRad, cycleRad),
           failed: c.failed,
         };
       });
