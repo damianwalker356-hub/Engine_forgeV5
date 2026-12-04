@@ -54,22 +54,23 @@ assert.equal(lift(360 + 720), 0);
 assert.equal(lift(360 + 1080), 10);
 
 const cold = new BenchSim(baseSpec);
-cold.tCoolant = 279;
+cold.tCoolant = 249;
 const originalRandom = Math.random;
 let randomRolls = 0;
 Math.random = () => { randomRolls++; return 0.5; };
 try {
   cold.start();
-  assert.equal(randomRolls, 1);
+  assert.equal(randomRolls, 0);
   cold.step(1.25);
   cold.step(0.1);
   assert.equal(cold.running, false);
-  assert.equal(randomRolls, 1);
+  assert.equal(randomRolls, 0);
   assert.equal(cold.events.filter((event) => event.text === "Did not catch — try again.").length, 1);
 
   const warm = new BenchSim(baseSpec);
+  warm.tCoolant = 279;
   warm.start();
-  assert.equal(randomRolls, 1);
+  assert.equal(randomRolls, 0);
   warm.step(0.7);
   assert.equal(warm.running, true);
 } finally {

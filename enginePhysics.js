@@ -279,6 +279,14 @@
       this.ringAxialWidthM = positive(input.ringAxialWidthM === undefined ? 0.0012 : input.ringAxialWidthM, "ringAxialWidthM");
       this.ringSpringStiffnessNPerM = positive(input.ringSpringStiffnessNPerM === undefined ? 2e7 : input.ringSpringStiffnessNPerM, "ringSpringStiffnessNPerM");
       this.ringDampingNsPerM = positive(input.ringDampingNsPerM === undefined ? 30 : input.ringDampingNsPerM, "ringDampingNsPerM", true);
+      this.ringNaturalFrequencyRadPerS = finite(
+        Math.sqrt(this.ringSpringStiffnessNPerM / this.ringMassKg),
+        "ring natural frequency",
+      );
+      this.ringDampingRatePerS = finite(
+        this.ringDampingNsPerM / (2 * this.ringMassKg),
+        "ring damping rate",
+      );
       this.materialStrengthsPa = {
         conRodYieldPa: positive(input.materialStrengthsPa?.conRodYieldPa ?? 8e8, "materialStrengthsPa.conRodYieldPa"),
         wristPinYieldPa: positive(input.materialStrengthsPa?.wristPinYieldPa ?? 7e8, "materialStrengthsPa.wristPinYieldPa"),
@@ -581,12 +589,52 @@
       this._fail(cylinder, "piston", cylinder.pistonStressPa, this.materialStrengthsPa.pistonYieldPa);
       const ringPressureForceN = Math.max(0, cylinder.pressurePa - this.ambientPressurePa) *
         PI * cylinder.boreM * this.ringAxialWidthM;
-      const ringAccelerationMPerS2 = (ringPressureForceN -
-        this.ringSpringStiffnessNPerM * cylinder.ringFlutterDisplacementM -
-        this.ringDampingNsPerM * cylinder.ringFlutterVelocityMPerS -
-        this.ringMassKg * acceleration) / this.ringMassKg;
-      cylinder.ringFlutterVelocityMPerS += ringAccelerationMPerS2 * dt;
-      cylinder.ringFlutterDisplacementM += cylinder.ringFlutterVelocityMPerS * dt;
+      const ringForceN = ringPressureForceN - this.ringMassKg * acceleration;
+      const ringEquilibriumM = ringForceN / this.ringSpringStiffnessNPerM;
+      const initialDisplacementM = cylinder.ringFlutterDisplacementM - ringEquilibriumM;
+      const initialVelocityMPerS = cylinder.ringFlutterVelocityMPerS;
+      const alpha = this.ringDampingRatePerS;
+      const omega = this.ringNaturalFrequencyRadPerS;
+      const discriminant = alpha * alpha - omega * omega;
+      if (discriminant < -omega * omega * 1e-12) {
+        const dampedOmega = Math.sqrt(-discriminant);
+        const decay = Math.exp(-alpha * dt);
+        const sine = Math.sin(dampedOmega * dt);
+        const cosine = Math.cos(dampedOmega * dt);
+        const coefficient = (initialVelocityMPerS + alpha * initialDisplacementM) / dampedOmega;
+        const displacement = decay * (
+          initialDisplacementM * cosine + coefficient * sine
+        );
+        cylinder.ringFlutterVelocityMPerS = decay * (
+          initialVelocityMPerS * cosine -
+          (alpha * initialVelocityMPerS + omega * omega * initialDisplacementM) / dampedOmega * sine
+        );
+        cylinder.ringFlutterDisplacementM = ringEquilibriumM + displacement;
+      } else if (discriminant > omega * omega * 1e-12) {
+        const root = Math.sqrt(discriminant);
+        const slowRate = -(omega * omega) / (alpha + root);
+        const fastRate = -alpha - root;
+        const slowAmplitude = (initialVelocityMPerS - fastRate * initialDisplacementM) /
+          (slowRate - fastRate);
+        const fastAmplitude = initialDisplacementM - slowAmplitude;
+        const slowDecay = Math.exp(slowRate * dt);
+        const fastDecay = Math.exp(fastRate * dt);
+        cylinder.ringFlutterDisplacementM = ringEquilibriumM +
+          slowAmplitude * slowDecay + fastAmplitude * fastDecay;
+        cylinder.ringFlutterVelocityMPerS =
+          slowRate * slowAmplitude * slowDecay + fastRate * fastAmplitude * fastDecay;
+      } else {
+        const coefficient = initialVelocityMPerS + alpha * initialDisplacementM;
+        const decay = Math.exp(-alpha * dt);
+        cylinder.ringFlutterDisplacementM = ringEquilibriumM +
+          (initialDisplacementM + coefficient * dt) * decay;
+        cylinder.ringFlutterVelocityMPerS =
+          (initialVelocityMPerS - alpha * coefficient * dt) * decay;
+      }
+      const ringAccelerationMPerS2 = (
+        ringForceN - this.ringSpringStiffnessNPerM * cylinder.ringFlutterDisplacementM -
+        this.ringDampingNsPerM * cylinder.ringFlutterVelocityMPerS
+      ) / this.ringMassKg;
       const ringHoopStressPa = Math.abs(cylinder.pressurePa - this.ambientPressurePa) *
         cylinder.boreM / (2 * this.ringRadialThicknessM);
       const ringStressPa = Math.max(ringHoopStressPa,
@@ -804,9 +852,7 @@
         const safeAcceleration = Math.max(1e-9, accelerationEstimate);
         const root = (-omega + Math.sqrt(omega * omega + 2 * safeAcceleration * angularBudget)) / safeAcceleration;
         const h = omega > 1e-6 ? root : Math.min(0.001, root);
-        const ringNaturalFrequency = Math.sqrt(this.ringSpringStiffnessNPerM / this.ringMassKg);
-        const ringStableStep = 0.2 / ringNaturalFrequency;
-        const safeH = Math.max(Number.MIN_VALUE, Math.min(remaining, h, ringStableStep));
+        const safeH = Math.max(Number.MIN_VALUE, Math.min(remaining, h));
         const consumed = this._substep(safeH, throttle, load);
         remaining = Math.max(0, remaining - consumed);
       }

@@ -36,7 +36,7 @@
     const boreM = Math.max(0.001, Number(spec.bore) / 1000);
     const strokeM = Math.max(0.001, Number(spec.stroke) / 1000);
     const requestedRodM = Math.max(0.001, Number(spec.rod) / 1000);
-    const conRodLengthM = Math.max(requestedRodM, strokeM * 0.51 + 0.00001);
+    const conRodLengthM = Math.max(requestedRodM, strokeM * 1.2);
     const compressionRatio = clamp(Number(spec.cr) || 10, 1.1, 30);
     const cycleRevolutions = (geometry.strokes || 4) / 2;
     const cycleAngleRad = TAU * cycleRevolutions;
