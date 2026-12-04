@@ -7,6 +7,7 @@ const APP_FILES = [
   "./main.js",
   "./catalog.js",
   "./enginePhysics.js",
+  "./modeling/core.js",
   "./assets/favicon.svg",
   "./assets/parts/manifest.json",
   "./styles/tokens.css",

@@ -79,7 +79,7 @@ export const CATALOG = Object.freeze({
   ],
   presets: [
     { id: "i4", name: "Inline-4 Street", spec: { layout: "I", cylinderCount: 4, bankAngleDeg: 0, boreMm: 86, strokeMm: 86, rodMm: 143, compressionRatio: 10.5, valvetrain: "dohc", valvesPerCylinder: 4, aspiration: "na", fuel: "pump-gas" } },
-    { id: "v8", name: "Pushrod V8", spec: { layout: "V", cylinderCount: 8, bankAngleDeg: 90, boreMm: 104, strokeMm: 92, rodMm: 156, compressionRatio: 10.5, valvetrain: "ohv", valvesPerCylinder: 2, aspiration: "na", fuel: "pump-gas" } },
+    { id: "v8", name: "Pushrod V8", spec: { layout: "V", cylinderCount: 8, bankAngleDeg: 90, boreMm: 104, strokeMm: 92, rodMm: 156, compressionRatio: 10.5, blockMaterial: "cast-iron", headMaterial: "aluminum-a356", linerMaterial: "steel-4130", pistonMaterial: "aluminium-forged", rodMaterial: "steel-4340", crankMaterial: "steel-4340", valvetrain: "ohv", valvesPerCylinder: 2, aspiration: "na", fuel: "pump-gas" } },
     { id: "v8-twin", name: "Twin-Turbo V8", spec: { layout: "V", cylinderCount: 8, bankAngleDeg: 90, boreMm: 92, strokeMm: 86, rodMm: 148, compressionRatio: 9.3, valvetrain: "dohc", valvesPerCylinder: 4, aspiration: "twin-turbo", boostPsi: 18, fuel: "race-gas" } },
     { id: "i6-turbo", name: "Inline-6 Turbo", spec: { layout: "I", cylinderCount: 6, bankAngleDeg: 0, boreMm: 86, strokeMm: 86, rodMm: 145, compressionRatio: 9.5, valvetrain: "dohc", valvesPerCylinder: 4, aspiration: "single-turbo", boostPsi: 16, fuel: "pump-gas" } },
     { id: "flat6", name: "Flat-6 Sports", spec: { layout: "F", cylinderCount: 6, bankAngleDeg: 180, boreMm: 102, strokeMm: 81.5, rodMm: 137, compressionRatio: 12.5, valvetrain: "dohc", valvesPerCylinder: 4, aspiration: "na", fuel: "race-gas" } },

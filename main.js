@@ -56,7 +56,15 @@ hud.updateSpec(store.spec);
 const sceneHost = document.getElementById("sceneHost");
 try {
   garage = new GarageScene(sceneHost, store.spec);
-  window.EngineForgeQA = { garage, store, hub, hud };
+  window.EngineForgeQA = {
+    garage,
+    store,
+    hub,
+    hud,
+    startPhysics,
+    stopPhysics,
+    repairEngine,
+  };
   document.getElementById("sceneStatus").textContent =
     `${getLayout(store.spec.layout).name} · ${store.spec.cylinderCount} cylinder · Live build`;
 } catch (error) {
@@ -77,6 +85,14 @@ store.subscribe(({ spec, changedKeys, structuralChanged }) => {
 window.addEventListener("engineforge:action", (event) => handleTopAction(event.detail.action));
 window.addEventListener("engineforge:test", (event) => handleTestAction(event.detail.action));
 
+window.addEventListener("engineforge:part-selected", (event) => {
+  const detail = event.detail || {};
+  document.getElementById("selectedPartName").textContent = detail.name || "Engine component";
+  document.getElementById("selectedPartAssembly").textContent = detail.assembly || "Engine assembly";
+  document.getElementById("selectedPartBounds").textContent = detail.bounds || "Bounding-box approximation";
+  document.getElementById("partInspector").classList.remove("hidden");
+});
+
 function scheduleRebuild(spec) {
   clearTimeout(rebuildTimer);
   rebuildTimer = window.setTimeout(() => rebuild(spec), 120);
@@ -85,6 +101,14 @@ function scheduleRebuild(spec) {
 
 function rebuild(spec) {
   try {
+    if (garage) {
+      garage.setCutaway(false);
+      garage.setExploded(false);
+    }
+    const cutawayButton = document.getElementById("cutawayButton");
+    const explodeButton = document.getElementById("explodeButton");
+    cutawayButton?.setAttribute("aria-pressed", "false");
+    explodeButton?.setAttribute("aria-pressed", "false");
     garage?.build(spec);
     document.getElementById("sceneStatus").textContent =
       `${getLayout(spec.layout).name} · ${spec.cylinderCount} cylinder · Live build`;
@@ -411,30 +435,32 @@ document.getElementById("exportPng").addEventListener("click", () => {
 
 document.getElementById("exportCsv").addEventListener("click", () => downloadSweepCsv(dynoPoints));
 
+document.getElementById("partInspectorClose").addEventListener("click", () => {
+  document.getElementById("partInspector").classList.add("hidden");
+});
+document.getElementById("framePart").addEventListener("click", () => garage?.frameSelectedPart());
+document.getElementById("isolatePart").addEventListener("click", () => garage?.isolateSelectedPart());
+document.getElementById("hidePart").addEventListener("click", () => garage?.hideSelectedPart());
+document.getElementById("showAllParts").addEventListener("click", () => {
+  garage?.showAllParts();
+  document.getElementById("partInspector").classList.add("hidden");
+});
+
 document.getElementById("cutawayButton").addEventListener("click", (event) => {
   const active = event.currentTarget.getAttribute("aria-pressed") !== "true";
   event.currentTarget.setAttribute("aria-pressed", String(active));
-  if (!garage?.engineRoot) return;
-  garage.engineRoot.traverse((object) => {
-    if (!object.isMesh) return;
-    if (object.material) {
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      materials.forEach((material) => {
-        material.transparent = active;
-        material.opacity = active ? 0.58 : 1;
-        material.depthWrite = !active;
-      });
-    }
-  });
+  garage?.setCutaway(active);
 });
 
 document.getElementById("explodeButton").addEventListener("click", (event) => {
   const active = event.currentTarget.getAttribute("aria-pressed") !== "true";
   event.currentTarget.setAttribute("aria-pressed", String(active));
-  if (!garage?.engineRoot) return;
-  garage.engineRoot.children.forEach((child, index) => {
-    child.position.x += active ? (index - 2) * 0.08 : -(index - 2) * 0.08;
-  });
+  garage?.setExploded(active);
+});
+
+document.getElementById("frameButton").addEventListener("click", () => {
+  garage?.frameEngine(true);
+  showToast("Engine framed.", 1800);
 });
 
 document.addEventListener("visibilitychange", () => {

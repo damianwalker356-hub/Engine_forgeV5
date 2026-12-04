@@ -52,7 +52,8 @@
       <div id="sceneHost" class="scene-host" aria-label="Interactive 3D engine garage"></div>
       <div id="sceneStatus" class="scene-status" role="status" aria-live="polite">Building engine…</div>
       <button id="cutawayButton" class="view-button" type="button" aria-pressed="false">Cutaway</button>
-      <button id="explodeButton" class="view-button view-button-right" type="button" aria-pressed="false">Exploded</button>
+      <button id="explodeButton" class="view-button view-button-middle" type="button" aria-pressed="false">Exploded</button>
+      <button id="frameButton" class="view-button view-button-right" type="button">Frame engine</button>
 
       <section id="liveHud" class="live-hud" aria-label="Live engine statistics">
         <div class="hud-primary">
@@ -133,6 +134,25 @@
   </div>
 
   <div id="brokenBanner" class="broken-banner hidden" role="alert"></div>
+  <aside id="partInspector" class="part-inspector hidden" aria-label="Selected part inspector">
+    <header>
+      <div>
+        <span class="sheet-eyebrow">Selected part</span>
+        <strong id="selectedPartName">No part selected</strong>
+      </div>
+      <button id="partInspectorClose" type="button" aria-label="Close inspector">×</button>
+    </header>
+    <dl>
+      <div><dt>Assembly</dt><dd id="selectedPartAssembly">—</dd></div>
+      <div><dt>Mesh bounds</dt><dd id="selectedPartBounds">Bounding-box approximation</dd></div>
+    </dl>
+    <div class="part-inspector-actions">
+      <button id="framePart" type="button">Frame</button>
+      <button id="isolatePart" type="button">Isolate</button>
+      <button id="hidePart" type="button">Hide</button>
+      <button id="showAllParts" type="button">Show all</button>
+    </div>
+  </aside>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="./main.js"></script>

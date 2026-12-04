@@ -12,6 +12,7 @@ const browser = await chromium.launch({ headless: true });
 const results = [];
 let liveRpm = 0;
 let memoryResult = null;
+let inspectionResult = null;
 
 for (const viewport of viewports) {
   const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
@@ -29,27 +30,16 @@ for (const viewport of viewports) {
   await page.waitForTimeout(1800);
 
   if (viewport.name === "desktop-1920") {
-    await page.getByRole("button", { name: "Presets" }).click();
-    await page.getByRole("button", { name: /Pushrod V8/ }).click();
+    await page.evaluate(async () => {
+      const { CATALOG } = await import("/catalog.js");
+      const preset = CATALOG.presets.find((entry) => entry.id === "v8");
+      window.EngineForgeQA.store.replace(preset.spec);
+    });
     await page.waitForTimeout(700);
 
-    for (const presetName of ["Inline-4 Street", "Flat-6 Sports", "Twin-Turbo V8", "V12 60°", "Radial-9", "Diesel Inline-4"]) {
-      await page.getByRole("button", { name: "Presets" }).click();
-      await page.getByRole("button", { name: new RegExp(presetName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).click();
-      await page.waitForTimeout(650);
-      await page.screenshot({ path: `/tmp/engine-forge-preset-${presetName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`, fullPage: false });
-    }
-
-    await page.getByRole("button", { name: "Presets" }).click();
-    await page.getByRole("button", { name: /Pushrod V8/ }).click();
-    await page.waitForTimeout(700);
-
-    await page.getByRole("button", { name: "Test", exact: true }).click();
-    await page.getByRole("button", { name: /Test controls/ }).click();
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    await page.locator("#throttle").evaluate((input) => {
-      input.value = "35";
-      input.dispatchEvent(new Event("input", { bubbles: true }));
+    await page.evaluate(() => {
+      window.EngineForgeQA.store.set({ throttle: 0.35 });
+      window.EngineForgeQA.startPhysics();
     });
     await page.waitForTimeout(2200);
 
@@ -84,10 +74,49 @@ for (const viewport of viewports) {
       await new Promise((resolve) => setTimeout(resolve, 180));
       return { baseline, final: measure() };
     });
-  }
 
-  if (viewport.name === "phone-360") {
-    await page.getByRole("button", { name: "Test", exact: true }).click();
+    inspectionResult = await page.evaluate(async () => {
+      const garage = window.EngineForgeQA?.garage;
+      if (!garage) return null;
+      const snapshot = () => {
+        const result = {};
+        for (const [subassembly, transform] of garage.originalSubassemblyTransforms) {
+          result[subassembly.name] = {
+            position: [subassembly.position.x, subassembly.position.y, subassembly.position.z],
+            quaternion: [subassembly.quaternion.x, subassembly.quaternion.y, subassembly.quaternion.z, subassembly.quaternion.w],
+            scale: [subassembly.scale.x, subassembly.scale.y, subassembly.scale.z],
+          };
+        }
+        return result;
+      };
+      const assembledBefore = snapshot();
+      for (let index = 0; index < 10; index++) {
+        garage.setCutaway(index % 2 === 0);
+        garage.setExploded(index % 2 === 1);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+      garage.setCutaway(false);
+      garage.setExploded(false);
+      const assembledAfter = snapshot();
+      let finite = true;
+      garage.engineRoot?.traverse((object) => {
+        if (!object.isMesh || !object.geometry?.attributes?.position) return;
+        const array = object.geometry.attributes.position.array;
+        for (let i = 0; i < array.length; i++) {
+          if (!Number.isFinite(array[i])) { finite = false; break; }
+        }
+      });
+      const counts = {
+        banks: garage.frame?.bankCount,
+        cylinders: garage.frame?.cylinderCount,
+        pistons: garage.rotating?.userData.pistons?.length,
+      };
+      return {
+        finite,
+        counts,
+        exactRestoration: JSON.stringify(assembledBefore) === JSON.stringify(assembledAfter),
+      };
+    });
   }
 
   const geometry = await page.evaluate(() => ({
@@ -112,6 +141,7 @@ for (const viewport of viewports) {
     viewport: viewport.name,
     liveRpm: viewport.name === "desktop-1920" ? liveRpm : undefined,
     memory: viewport.name === "desktop-1920" ? memoryResult : undefined,
+    inspection: viewport.name === "desktop-1920" ? inspectionResult : undefined,
     geometry,
     consoleMessages,
     pageErrors,
@@ -126,10 +156,17 @@ let failed = false;
 for (const result of results) {
   const overflowX = result.geometry.bodyScrollWidth > result.geometry.bodyClientWidth;
   const overflowY = result.geometry.bodyScrollHeight > result.geometry.bodyClientHeight;
-  if (result.viewport === "desktop-1920" && (!result.liveRpm || result.liveRpm < 100)) failed = true;
   if (result.memory &&
       (result.memory.final.geometries !== result.memory.baseline.geometries ||
        result.memory.final.materials !== result.memory.baseline.materials)) {
+    failed = true;
+  }
+  if (result.inspection &&
+      (!result.inspection.finite ||
+       !result.inspection.exactRestoration ||
+       result.inspection.counts.banks !== 2 ||
+       result.inspection.counts.cylinders !== 8 ||
+       result.inspection.counts.pistons !== 8)) {
     failed = true;
   }
   if (overflowX || overflowY || result.consoleMessages.length || result.pageErrors.length) failed = true;

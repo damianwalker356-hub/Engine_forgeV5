@@ -67,8 +67,19 @@ const frameSpec = validateSpec({
 });
 const frame = createAssemblyFrame(frameSpec.spec);
 assert.equal(frame.bankCount, 2);
+assert.deepEqual(frame.cylindersPerBank, [4, 4]);
 assert.ok(frame.deckHeight > frame.rod);
 assert.ok(frame.pitch > frameSpec.spec.boreMm / 1000);
+assert.equal(frame.banks.length, 2);
+assert.equal(frame.banks.reduce((sum, bank) => sum + bank.cylinderCount, 0), 8);
+for (const bank of frame.banks) {
+  assert.equal(bank.cylinderCenters.length, 4);
+  assert.equal(bank.intakePorts.length, 4);
+  assert.equal(bank.exhaustPorts.length, 4);
+  for (const point of [...bank.cylinderCenters.map((cylinder) => cylinder.world), ...bank.intakePorts, ...bank.exhaustPorts]) {
+    assert.ok([point.x, point.y, point.z].every(Number.isFinite));
+  }
+}
 
 const rodClampSpec = validateSpec({ ...DEFAULT_SPEC, strokeMm: 100, rodMm: 20 });
 assert.equal(rodClampSpec.spec.rodMm, 120);
