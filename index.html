@@ -310,6 +310,135 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   .group-nav .nav-section { display: none; }
 }
 
+/* Workshop presentation */
+:root {
+  --bg: #0b0d10;
+  --bg-2: #111419;
+  --panel: #15191f;
+  --panel-2: #1c222a;
+  --line: #292f38;
+  --line-2: #3a424e;
+  --text: #f0eee9;
+  --text-2: #a9afb8;
+  --text-3: #737d89;
+  --accent: #e9a64a;
+  --accent-2: #f4c274;
+  --radius: 7px;
+}
+html, body { background: var(--bg); }
+body { position: relative; isolation: isolate; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% -18%, #d48a3212, transparent 48%),
+    linear-gradient(#ffffff04 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff04 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+  mask-image: linear-gradient(to bottom, #000 0%, #0008 58%, transparent 100%);
+}
+.topbar {
+  background: linear-gradient(180deg, #11151bed, #0d1015f2);
+  border-bottom-color: #36302a;
+  box-shadow: 0 8px 28px #0005;
+}
+@media (min-width: 720px) {
+  .topbar { grid-template-columns: auto minmax(110px, 1fr) auto; }
+}
+.brand { color: var(--accent-2); letter-spacing: .1em; }
+.brand svg { filter: drop-shadow(0 0 10px #e9a64a44); }
+.name-input { font-size: 18px; letter-spacing: .025em; }
+.tabs { background: #080a0dcc; border: 1px solid #ffffff0a; border-radius: 6px; }
+.tab { text-transform: uppercase; letter-spacing: .09em; font-size: 11px; }
+.tab.active { color: var(--accent-2); background: linear-gradient(180deg, #29231a, #1d1b18); box-shadow: inset 0 -2px var(--accent); }
+main { max-width: 1700px; }
+button { border-radius: 5px; text-transform: uppercase; letter-spacing: .045em; font-size: 12px; }
+button.primary { color: #17110a; background: linear-gradient(135deg, #f1bd68, #d99539); border-color: #eab15a; box-shadow: inset 0 1px #ffffff40, 0 3px 12px #d9953922; }
+button.primary:hover { color: #17110a; background: linear-gradient(135deg, #ffd48b, #e6a84d); }
+.card, .build-options, .summary, .controls, .export-card { border-radius: 6px; box-shadow: 0 12px 30px #0002; }
+.viewport { position: relative; min-height: 300px; border-radius: 6px; background: radial-gradient(ellipse at 52% 38%, #30343a 0%, #171a1f 53%, #0c0e12 100%); box-shadow: inset 0 1px #ffffff09, 0 18px 42px #0004; }
+.viewport svg { max-height: 610px; }
+.build-view-cue {
+  position: absolute; inset: 12px 14px auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none;
+}
+.build-view-cue span, .e3d-eyebrow, .e3d-stage-tag, .e3d-live {
+  color: #c4a878; font: 600 10px var(--font-display); letter-spacing: .17em; text-transform: uppercase;
+}
+.build-view-cue button { pointer-events: auto; min-height: 32px; padding: 5px 10px; background: #101317dd; border-color: #d29b4d77; color: var(--accent-2); }
+.build-options { border-color: #343a43; }
+.group-head { background: linear-gradient(135deg, #1b2027, #15191f); }
+.stats-strip .stat { border-radius: 5px; background: linear-gradient(160deg, #191e24, #111419); }
+.mini-bar { border-radius: 6px; border-color: #55432c; }
+#tab-build > details { border-radius: 6px !important; }
+.e3d-studio { display: grid; gap: 18px; padding: 8px 0 24px; }
+.e3d-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 4px 2px 2px; }
+.e3d-heading h1 { font-size: clamp(24px, 3vw, 36px); line-height: 1; letter-spacing: .045em; text-transform: uppercase; }
+.e3d-heading p { max-width: 660px; margin: 8px 0 0; color: var(--text-2); font-size: 13px; }
+.e3d-heading-actions { display: flex; align-items: center; gap: 12px; }
+.e3d-live { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #c8d0d5; letter-spacing: .1em; }
+.e3d-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8dbd83; box-shadow: 0 0 10px #8dbd8380; }
+.e3d-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; align-items: stretch; }
+.e3d-stage-wrap { position: relative; min-width: 0; border: 1px solid #373d44; border-radius: 6px; overflow: hidden; background: #101317; box-shadow: 0 18px 50px #0006; }
+.e3d-stage {
+  position: relative; height: min(70vh, 760px); min-height: 430px; overflow: hidden; touch-action: none;
+  background: radial-gradient(ellipse at 50% 45%, #282a2b 0%, #181a1b 38%, #0d1012 78%);
+}
+.e3d-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, #090b0d86, transparent 18%, transparent 76%, #090b0dcc);
+}
+.e3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.e3d-stage-tag { position: absolute; z-index: 2; top: 16px; left: 18px; color: #e8c68f; }
+.e3d-stage-hint { position: absolute; z-index: 2; right: 16px; top: 14px; color: #a8afb5; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+#e3dMsg { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 14px; padding: 9px 11px; border: 1px solid #ffffff14; border-radius: 4px; background: #0b0d10b8; color: #d8d1c5; font-size: 12px; line-height: 1.4; backdrop-filter: blur(8px); }
+.e3d-console { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(160deg, #191d23, #111419 70%); }
+.e3d-console-head { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.e3d-console-head h2 { font-size: 15px; letter-spacing: .09em; text-transform: uppercase; }
+.e3d-console-head small { margin-top: 4px; }
+.e3d-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.e3d-actions button { min-width: 0; padding: 8px 7px; }
+.e3d-control { display: grid; gap: 6px; color: var(--text-2); font-size: 12px; }
+.e3d-control > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text); font-weight: 600; }
+.e3d-control small { font-weight: 400; }
+.e3d-select { width: 100%; }
+.e3d-toggles { display: grid; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.e3d-toggles label { color: var(--text-2); font-size: 12px; }
+.e3d-groups { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--text-2); font-size: 11px; }
+.e3d-groups label { display: flex; align-items: center; gap: 4px; }
+.e3d-inspector { min-height: 72px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: #0d1014; color: var(--text-2); font-size: 12px; }
+.e3d-inspector b { color: var(--text); }
+.e3d-ai { border-top: 1px solid var(--line); padding-top: 10px; }
+.e3d-ai summary { color: var(--text-2); font-size: 12px; cursor: pointer; }
+.e3d-ai p { color: var(--text-3); font-size: 11px; line-height: 1.5; }
+.e3d-ai input:not([type=checkbox]) { width: 100%; min-width: 0; }
+.e3d-ai pre { color: var(--text-3); }
+.e3d-studio:fullscreen { min-height: 100vh; padding: 18px; overflow: auto; background: #0b0d10; }
+.e3d-studio:fullscreen .e3d-workspace { grid-template-columns: minmax(0, 1fr) 340px; flex: 1; }
+.e3d-studio:fullscreen .e3d-stage { height: auto; min-height: 55vh; flex: 1; }
+@media (max-width: 900px) {
+  .e3d-workspace { grid-template-columns: minmax(0, 1fr) 270px; }
+  .e3d-stage { min-height: 360px; }
+  .e3d-heading { align-items: start; flex-direction: column; }
+  .e3d-heading-actions { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 680px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "brand name" "tabs tabs"; }
+  .tab { font-size: 9px; letter-spacing: .03em; padding: 0 1px; }
+  .e3d-workspace { grid-template-columns: 1fr; }
+  .e3d-stage { height: 52vh; min-height: 300px; }
+  .e3d-console { display: grid; grid-template-columns: 1fr 1fr; }
+  .e3d-console-head, .e3d-actions, .e3d-toggles, .e3d-groups, .e3d-inspector, .e3d-ai { grid-column: 1 / -1; }
+  .e3d-studio:fullscreen { padding: 10px; }
+  .e3d-studio:fullscreen .e3d-workspace { grid-template-columns: 1fr; }
+  .e3d-studio:fullscreen .e3d-stage { min-height: 48vh; }
+}
+@media (max-width: 1099px) {
+  .viewport { min-height: 190px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab, button { transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  button:hover { transform: translateY(-1px); }
+}
+
 </style>
 <!-- EF_WORKSHOP_V1 -->
 <!-- EF_PLACEMENT_V2 -->
@@ -328,7 +457,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
     <input id="engineName" class="name-input" type="text" value="My Engine" aria-label="Engine name" maxlength="40" />
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="build" role="tab">Build</button>
-      <button class="tab" data-tab="bench" role="tab">Test Bench</button>
+      <button class="tab" data-tab="bench" role="tab" title="Test bench">Bench</button>
       <button class="tab" data-tab="dyno" role="tab">Dyno</button>
       <button class="tab" data-tab="export" role="tab">Export</button>
     </nav>
@@ -351,7 +480,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
           </div>
         </aside>
         <div class="build-centre">
-          <div class="viewport"><svg id="assemblySvg" role="img" aria-label="Engine assembly view"></svg></div>
+          <div class="viewport">
+            <div class="build-view-cue"><span>Live assembly schematic</span><button type="button" data-go="view3d">Open 3D workshop</button></div>
+            <svg id="assemblySvg" role="img" aria-label="Engine assembly view"></svg>
+          </div>
           <div id="statsStrip" class="stats-strip"></div>
           <aside class="summary" id="summary"></aside>
         </div>
@@ -391,6 +523,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
             <div class="ctrl">
               <label>Dyno brake load <output id="loadOut">0%</output></label>
               <input id="load" type="range" min="0" max="100" value="0" step="1" />
+            </div>
+            <div class="ctrl">
+              <label>Ignition advance <output id="ignitionOut">20° BTDC</output></label>
+              <input id="ignitionAdvance" type="range" min="0" max="60" value="20" step="1" />
             </div>
             <div class="ctrl inline">
               <label><input id="holdToggle" type="checkbox" /> Hold rpm at</label>
@@ -443,6 +579,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
   <button id="miniBar" class="mini-bar" aria-label="Show estimate"></button>
   <div id="toast" class="toast hidden"></div>
+  <script src="engine-dynamics.js"></script>
+  <script src="enginePhysics.js"></script>
+  <script src="enginePhysicsRuntime.js"></script>
   <script>
 "use strict";
 const __M = {};
@@ -1820,6 +1959,7 @@ function operatingPoint(spec, g, rpm, throttle = 1, state = null) {
   const imepN = res.imepG - pmep;
   const bmep = (imepN - fmep) * (1 - g.gearLoss);
   // Torque = bmep·Vd / (π·strokes)  (4-stroke: Vd·bmep/4π ; 2-stroke: Vd·bmep/2π ; rotary via vd_eq)
+  const combustionTorqueNm = res.imepG * vd / (PI * (g.rotary ? 4 : strokes));
   let torque = bmep * vd / (PI * (g.rotary ? 4 : strokes));
   const accKw = (1.5 + 0.0006 * rpm) * clamp(g.vd_l / 2, 0.1, 4) ** 0.7;
   const omega = rpm * 2 * PI / 60;
@@ -1967,6 +2107,7 @@ function operatingPoint(spec, g, rpm, throttle = 1, state = null) {
 
   return {
     rpm, throttle, torque, powerKw, powerHp: powerKw * 1.34102,
+    combustionTorqueNm,
     bmep: bmep / 1e5, imepG: res.imepG / 1e5, fmep: fmep / 1e5, pmep: pmep / 1e5, pmax: pmaxBar,
     ve: br.ve, machZ: br.z, map_kpa: pMan / 1000, boost_psi: ind.boost_pa / PSI, boostTarget_psi: spec.boost,
     tCharge_c: tCharge - 273, egt_c: egt, airflow, fuelFlow: mFuelCycle * revs * cyclesPerRev / shortCircuit,
@@ -2221,6 +2362,7 @@ return { clamp, defaultSpec, normalizeSpec, geometry, breathing, flowLimits, fir
 __M["sim"] = (function () {
 const E = __M["engine"];
 const C = __M["catalog"];
+const D = window.EngineForgeDynamics;
 // Real-time test bench: crank dynamics, thermal state, damage accumulation, failures.
 
 
@@ -2234,6 +2376,12 @@ class BenchSim {
     this.g = E.geometry(spec);
     this.idle = E.idleRpm(spec, this.g);
     this.firingOrder = E.firingOrder(spec, this.g);
+    const firing = E.firingIntervals(spec, this.g);
+    this.firingModel = D.createFiringModel(firing.intervals, firing.cycleDeg);
+    this.crankPeriod = this.g.rotary ? 6 * Math.PI : firing.cycleDeg * Math.PI / 180;
+    this.rippleStrength = D.rippleStrength(this.g.firingPerRev);
+    this.pulseProfile = null;
+    this.pulseBurn = null;
     // Reference torque for the dyno brake scale
     const quick = E.dynoSweep(spec, { step: 500, ramp: 1e9, ignoreFailure: true });
     this.refTorque = Math.max(50, quick.peakT.torque);
@@ -2261,6 +2409,10 @@ class BenchSim {
     this.lastFire = 0;
     this.fireCount = 0;
     this.soc = 1;               // battery / flywheel state of charge 0..1
+    this.pulseProfile = null;
+    this.pulseBurn = null;
+    this.startCanCatch = false;
+    this.startFailureLogged = false;
   }
   log(kind, text) {
     this.events.unshift({ t: this.time, kind, text });
@@ -2268,8 +2420,10 @@ class BenchSim {
   }
   start() {
     if (this.failed) { this.log("warn", "Engine is destroyed — rebuild it (reset bench) before starting."); return; }
-    if (this.running) return;
+    if (this.running || this.cranking > 0) return;
     if (this.g.ev) { this.running = true; this.cranking = 0; this.log("ok", "Ready — high-voltage contactors closed."); return; }
+    this.startCanCatch = this.tCoolant > 280 || Math.random() < 0.02;
+    this.startFailureLogged = false;
     this.cranking = 1.2;
     this.log("info", "Cranking…");
   }
@@ -2300,13 +2454,15 @@ class BenchSim {
       this.cranking -= h;
       this.rpm = Math.max(this.rpm, 220);
       if (this.cranking <= 0.6 && !this.running) {
-        const warm = this.tCoolant > 280;
-        if (warm || Math.random() < 0.02) {
+        if (this.startCanCatch) {
           this.running = true;
           this.log("ok", "Fired up.");
         }
       }
-      if (this.cranking <= 0 && !this.running) this.log("warn", "Did not catch — try again.");
+      if (this.cranking <= 0 && !this.running && !this.startFailureLogged) {
+        this.startFailureLogged = true;
+        this.log("warn", "Did not catch — try again.");
+      }
     }
 
     let thrEff = this.throttle;
@@ -2325,6 +2481,16 @@ class BenchSim {
       const op = E.operatingPoint(s, g, Math.max(this.rpm, 300), this.limiterCut ? 0 : thrEff, state);
       this.op = op;
       torque = this.limiterCut ? -op.fmep * 1e5 * g.vd_eq_cc * 1e-6 / (4 * Math.PI) : op.torque;
+      if (!this.limiterCut && op.combustionTorqueNm > 0) {
+        const burn = Math.round(op.burn * 2) / 2;
+        if (burn !== this.pulseBurn) {
+          this.pulseBurn = burn;
+          this.pulseProfile = D.createPulseProfile(this.firingModel, burn);
+        }
+        const angleStep = this.rpm * 2 * Math.PI / 60 * h;
+        const pulse = D.averageTorqueMultiplier(this.crank, angleStep, this.pulseProfile, this.rippleStrength);
+        torque += op.combustionTorqueNm * (pulse - 1);
+      }
       // Low-rpm combustion instability
       if (!g.ev && this.rpm < this.idle * 0.55 && thrEff < 0.5) torque *= 0.4;
       if (!g.ev && this.rpm < 180) { this.running = false; this.log("warn", "Stalled."); }
@@ -2376,7 +2542,7 @@ class BenchSim {
     if (omega < 0) omega = 0;
     this.rpm = omega * 60 / (2 * Math.PI);
     if (this.cranking > 0 && this.rpm < 220) this.rpm = 220;
-    this.crank = (this.crank + omega * h) % (4 * Math.PI);
+    this.crank = (this.crank + omega * h) % this.crankPeriod;
     this.revPeak = Math.max(this.revPeak, this.rpm);
 
     // Thermal
@@ -4387,7 +4553,7 @@ function validateSpec(spec, g) {
 function pistonPos(r, l, phi) { return r * Math.cos(phi) + Math.sqrt(Math.max(0, l * l - r * r * Math.sin(phi) ** 2)); }
 function pinLocal(r, phi) { return [r * Math.cos(phi), r * Math.sin(phi)]; }
 function valveLift(phiRad, centerDeg, durDeg, liftMm, strokes = 4) {
-  const per = strokes === 2 ? 360 : 720; const d = ((phiRad * 180 / PI - centerDeg) % per + per * 1.5) % per - per / 2;
+  const per = window.EngineForgeDynamics.cycleDegrees(strokes); const d = ((phiRad * 180 / PI - centerDeg) % per + per * 1.5) % per - per / 2;
   return Math.abs(d) < durDeg / 2 ? liftMm * Math.cos(PI * d / durDeg) ** 2 : 0;
 }
 const pathLen = (pts) => { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); return s; };
@@ -4407,9 +4573,19 @@ function valveCounts(n) { return { i: n >= 5 ? 3 : n === 3 ? 2 : n >= 4 ? 2 : 1,
 
 function rawBuildPlan(spec, deps) {
   const { C, E, cylinderGeometry } = deps;
-  const g = E.geometry(spec);
+  let g = E.geometry(spec);
+  let rodClamped = false;
+  if (!g.rotary && !g.ev && Number.isFinite(spec.stroke) && Number.isFinite(spec.rod)) {
+    const minimumRod = spec.stroke * 0.51 + 0.01;
+    if (spec.rod < minimumRod) {
+      spec = { ...spec, rod: minimumRod };
+      g = E.geometry(spec);
+      rodClamped = true;
+    }
+  }
   validateSpec(spec, g);
   const plan = { spec, g, parts: [], notes: [], kind: "recip", strokes: g.strokes };
+  if (rodClamped) plan.notes.push(`Con-rod length was raised to ${spec.rod.toFixed(2)} mm to clear the crank throw.`);
   const P = (p) => { p.mat = p.slot ? C.mat(spec, p.slot) : null; p.massKg = p.mat ? massKg(p.shape, p.mat) : 0; plan.parts.push(p); return p; };
   if (g.ev) return planEV(spec, g, plan, P);
   if (g.rotary) return planRotary(spec, g, plan, P);
@@ -4428,7 +4604,7 @@ function rawBuildPlan(spec, deps) {
   const xOf = (c) => (g.layout.radial ? (c.row || 0) : Math.floor(c.idx / nb)) * pitch + (nb > 1 && !g.layout.radial ? (c.bankIdx % 2 ? 1 : -1) * 0.14 * B : 0);
   plan.xOf = xOf;
   const xMax = (Math.ceil(g.n / nb) - 1) * pitch;
-  plan.pins = cyls.map((c) => ({ idx: c.idx, x: xOf(c), rest: c.ang - (c.phase % (2 * PI)) }));
+  plan.pins = cyls.map((c) => ({ idx: c.idx, x: xOf(c), rest: c.ang + (c.phase % (2 * PI)) }));
   P({ id: "crank", name: "Crankshaft", group: "Short block", slot: "crankMat", frame: "root", dyn: "crank", pos: [0, 0, 0], explode: [0, -(2.4 * B + r), 0], role: "crank",
       shape: { t: "cyl", r: 0.35 * B, h: xMax + 2.2 * B }, pins: plan.pins, throw: r, journal: g.d_journal || 0.62 * B, jLen: rodW, mainD: 0.7 * B });
   const bankInfo = [];
@@ -4742,6 +4918,17 @@ class SkinEngine {
       this.mats.set(key, m); }
     const out = m.clone(); out.side = p.shape.ri || p.clip || p.shape.t === "path" ? T.DoubleSide : T.FrontSide; return out;
   }
+  dispose() {
+    for (const material of this.mats.values()) material.dispose();
+    for (const value of this.tex.values()) {
+      if (value && typeof value.dispose === "function") value.dispose();
+      else if (value && typeof value === "object" && !ArrayBuffer.isView(value)) {
+        for (const texture of Object.values(value)) texture?.dispose?.();
+      }
+    }
+    this.mats.clear();
+    this.tex.clear();
+  }
 }
 
 // ---------------- 3D tab ----------------
@@ -4749,27 +4936,51 @@ function mountEngine3D({ state, sim, C, E, cylinderGeometry, tint }) {
   const tabs = document.querySelector("nav.tabs"), host0 = document.querySelector("main");
   if (!tabs || !host0) { console.warn("Engine3D: tab bar or main container not found"); return null; }
   tabs.style.gridTemplateColumns = "repeat(5, 1fr)";
-  const btn = document.createElement("button"); btn.className = "tab"; btn.dataset.tab = "view3d"; btn.setAttribute("role", "tab"); btn.textContent = "3D"; tabs.appendChild(btn);
+  const btn = document.createElement("button"); btn.className = "tab"; btn.dataset.tab = "view3d"; btn.setAttribute("role", "tab"); btn.textContent = "Studio"; btn.setAttribute("aria-label", "3D engine studio"); tabs.appendChild(btn);
   const panel = document.createElement("section"); panel.className = "panel"; panel.id = "tab-view3d"; host0.appendChild(panel);
-  panel.innerHTML = `<div style="display:grid;gap:10px;padding:10px">
-    <div id="e3dHost" style="position:relative;height:min(68vh,640px);background:#0d1117;border-radius:10px;overflow:hidden;touch-action:none"><div id="e3dMsg" style="position:absolute;left:10px;right:10px;bottom:8px;font:12px sans-serif;color:#a7adb8;pointer-events:none"></div></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-      <button id="e3dStart" class="primary">Start</button><button id="e3dStop">Stop</button><button id="e3dWot">Hold WOT</button><button id="e3dReset">Rebuild / reset view</button>
-      <label>Explode <input id="e3dExp" type="range" min="0" max="100" value="0"></label>
-      <label>Cutaway <input id="e3dCut" type="range" min="0" max="100" value="0"></label>
-      <label>Texture <select id="e3dRes"><option value="256">256</option><option value="512" selected>512</option><option value="1024">1024</option><option value="2048">2048 (slow)</option></select></label>
-      <label><input id="e3dSkin" type="checkbox" checked> AI skins</label></div>
-    <div id="e3dGroups" style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px"></div>
-    <div id="e3dInfo" style="font-size:13px;line-height:1.45;min-height:4.5em">Tap a part.</div>
-    <details><summary>Hyper3D Rodin skins (optional, spends credits)</summary>
-      <div style="display:grid;gap:6px;max-width:560px;font-size:13px;margin-top:8px">
-        <input id="e3dKey" type="password" placeholder="Rodin API key (kept in this tab only)">
-        <input id="e3dBase" value="https://api.hyper3d.com/api/v2" aria-label="API base or proxy">
-        <label><input id="e3dAuto" type="checkbox"> Regenerate automatically when the build changes (spends credits)</label>
-        <button id="e3dGen">Generate skins for this build</button><pre id="e3dPrompts" style="white-space:pre-wrap;font-size:11px;max-height:170px;overflow:auto;margin:0"></pre></div></details></div>`;
+  panel.innerHTML = `<div id="e3dStudio" class="e3d-studio">
+    <header class="e3d-heading">
+      <div><div class="e3d-eyebrow">Engine Forge / Design bay</div><h1>Engine studio</h1>
+        <p>A live, dimension-driven assembly of your current build. Generated geometry stays tied to the specification; optional AI output can only influence surface appearance.</p></div>
+      <div class="e3d-heading-actions"><div class="e3d-live">Live build</div><button id="e3dFullscreen" class="accent" type="button">Enter immersive view</button></div>
+    </header>
+    <div class="e3d-workspace">
+      <section class="e3d-stage-wrap" aria-label="Interactive 3D engine assembly">
+        <div id="e3dHost" class="e3d-stage"><div class="e3d-stage-tag">Live assembly / 3D</div><div class="e3d-stage-hint">Drag to orbit · scroll to zoom · select a part</div>
+          <div id="e3dMsg" role="status" aria-live="polite"></div></div>
+      </section>
+      <aside class="e3d-console">
+        <header class="e3d-console-head"><h2>Run & inspect</h2><small>Controls affect the same engine used by the test bench.</small></header>
+        <div class="e3d-actions">
+          <button id="e3dStart" class="primary">Start engine</button><button id="e3dStop">Stop</button>
+          <button id="e3dWot" class="accent">Hold throttle</button><button id="e3dRepair">Repair engine</button><button id="e3dReset">Reset view</button>
+        </div>
+        <label class="e3d-control"><span>Assembly <small>Exploded view</small></span><input id="e3dExp" type="range" min="0" max="100" value="0"></label>
+        <label class="e3d-control"><span>Cutaway <small>Internal components</small></span><input id="e3dCut" type="range" min="0" max="100" value="0"></label>
+        <div class="e3d-toggles">
+          <label class="e3d-control"><span>Surface detail</span><select id="e3dRes" class="e3d-select"><option value="256">Low</option><option value="512" selected>Standard</option><option value="1024">High</option><option value="2048">Ultra (slow)</option></select></label>
+          <label><input id="e3dSkin" type="checkbox" checked> AI surface treatments</label>
+        </div>
+        <div><div class="e3d-eyebrow">Visible systems</div><div id="e3dGroups" class="e3d-groups"></div></div>
+        <div><div class="e3d-eyebrow">Selected component</div><div id="e3dInfo" class="e3d-inspector">Select a component in the assembly to inspect its dimensions and material.</div></div>
+        <details class="e3d-ai"><summary>Optional AI surface treatments · uses credits</summary>
+          <p>Generated assets never replace the dimension-driven assembly. Their material appearance is sampled onto the existing geometry; the model shape and size remain controlled by your build.</p>
+          <div style="display:grid;gap:7px;margin-top:8px">
+            <input id="e3dKey" type="password" placeholder="Rodin API key (kept in this tab only)">
+            <input id="e3dBase" value="https://api.hyper3d.com/api/v2" aria-label="API base or proxy">
+            <label><input id="e3dAuto" type="checkbox"> Regenerate when the build changes (uses credits)</label>
+            <button id="e3dGen">Generate surface treatments</button>
+            <pre id="e3dPrompts" style="white-space:pre-wrap;font-size:11px;max-height:170px;overflow:auto;margin:0"></pre>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </div>`;
   const $ = (id) => panel.querySelector("#" + id), msg = (t) => ($("e3dMsg").textContent = t);
-  let T = null, X = {}, ctl, scene, camera, renderer, root, clipPlane, plan = null, skin = null, bankG = [], active = false, raf = 0, rebuildT, selected = null, lastKey = "", wot = false;
-  const nodes = new Map(), skins = new Map();
+  let T = null, X = {}, ctl, scene, camera, renderer, root, clipPlane, plan = null, skin = null, bankG = [], active = false, raf = 0, rebuildT, selected = null, lastKey = "", wot = false, rodAxis = null, rodDirection = null;
+  const nodes = new Map(), skins = new Map(), glowByCylinder = new Map();
+  const failureMaterials = [];
+  let failureTintSignature = "";
 
   btn.addEventListener("click", () => {
     document.body.dataset.tab = "view3d"; state.tab = "view3d";
@@ -4782,7 +4993,7 @@ function mountEngine3D({ state, sim, C, E, cylinderGeometry, tint }) {
   async function boot() {
     if (T) return; msg("Loading 3D engine (needs internet the first time)…");
     const [three, oc, gl, re, rb, bu] = await Promise.all([import(CDN), import(`${CDN}/examples/jsm/controls/OrbitControls.js`), import(`${CDN}/examples/jsm/loaders/GLTFLoader.js`), import(`${CDN}/examples/jsm/environments/RoomEnvironment.js`), import(`${CDN}/examples/jsm/geometries/RoundedBoxGeometry.js`), import(`${CDN}/examples/jsm/utils/BufferGeometryUtils.js`)]);
-    T = three; X = { GLTFLoader: gl.GLTFLoader, RoundedBox: rb.RoundedBoxGeometry, crease: bu.toCreasedNormals }; const host = $("e3dHost");
+    T = three; X = { GLTFLoader: gl.GLTFLoader, RoundedBox: rb.RoundedBoxGeometry, crease: bu.toCreasedNormals }; rodAxis = new T.Vector3(0, 1, 0); rodDirection = new T.Vector3(); const host = $("e3dHost");
     renderer = new T.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.localClippingEnabled = true; renderer.toneMapping = T.ACESFilmicToneMapping; host.prepend(renderer.domElement);
     scene = new T.Scene(); scene.background = new T.Color(0x0d1117);
     scene.environment = new T.PMREMGenerator(renderer).fromScene(new re.RoomEnvironment(), 0.04).texture;
@@ -4885,23 +5096,34 @@ function mountEngine3D({ state, sim, C, E, cylinderGeometry, tint }) {
   function build() {
     if (!T) return; const spec = K.snapshot(state.spec);
     if (root) { scene.remove(root); dispose(root); }
-    root = null; nodes.clear(); bankG = [];
+    if (skin) skin.dispose();
+    skin = null;
+    root = null; nodes.clear(); bankG = []; glowByCylinder.clear(); failureMaterials.length = 0; failureTintSignature = "";
     try { plan = K.buildPlan(spec, { C, E, cylinderGeometry }); } catch (e) { plan = null; msg(e.message); return; }
-    const res = +$("e3dRes").value || 512; if (!skin || skin.res !== res) skin = new SkinEngine(T, renderer, tint, res);
-    root = new T.Group(); root.scale.setScalar(0.001); scene.add(root);
+    const res = +$("e3dRes").value || 512; skin = new SkinEngine(T, renderer, tint, res);
+    root = new T.Group(); root.rotation.y = -Math.PI / 2; root.scale.setScalar(0.001); scene.add(root);
     for (let b = 0; b < (plan.nb || 1); b++) { const g = new T.Group(), c = plan.cyls ? plan.cyls.find((c) => c.bankIdx === b) : null; g.rotation.x = c ? c.ang : 0; root.add(g); bankG.push(g); }
     const groups = new Set();
     for (const p of plan.parts) { const n = buildNode(p); n.position.set(p.pos[0], p.pos[1], p.pos[2]); n.userData.base = n.position.clone(); n.userData.part = p; (p.frame === "root" ? root : bankG[+p.frame.split(":")[1]]).add(n); nodes.set(p.id, n); groups.add(p.group); }
+    if (plan.kind === "recip") for (const c of plan.cyls) {
+      const material = new T.MeshStandardMaterial({ color: 0xff6a00, emissive: 0xff3000, emissiveIntensity: 0, transparent: true, opacity: 0, depthWrite: false });
+      const glow = new T.Mesh(new T.SphereGeometry(Math.max(2, plan.B * 0.2), 16, 10), material);
+      glow.position.set(plan.xOf(c), plan.deck + 2, 0);
+      bankG[c.bankIdx].add(glow);
+      glowByCylinder.set(c.idx, glow);
+    }
     $("e3dGroups").innerHTML = [...groups].map((g) => `<label><input type="checkbox" data-g="${g}" checked> ${g}</label>`).join("");
     $("e3dGroups").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => nodes.forEach((n) => { if (n.userData.part.group === i.dataset.g) n.visible = i.checked; })));
-    pose(sim.crank || 0, 0);
+    pose(sim.crank || 0, 0, sim.getRenderTelemetry?.());
     root.updateMatrixWorld(true);
     const bounds = new T.Box3().setFromObject(root), center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3());
     const radius = Math.max(size.x, size.y, size.z, 0.2) * 0.65;
     const distance = radius / Math.tan(camera.fov * Math.PI / 360) * Math.max(1, 1 / camera.aspect);
     ctl.target.copy(center); camera.position.copy(center).add(new T.Vector3(0.5, 0.4, 1).normalize().multiplyScalar(distance * 1.2));
     camera.far = Math.max(50, distance * 10); camera.updateProjectionMatrix(); ctl.update();
-    msg(`${(plan.notes || []).join(" ")} ${plan.parts.length} parts built from your spec.`.trim()); select(null); applySkins();
+    msg(`${(plan.notes || []).join(" ")} ${plan.parts.length} parts built from your spec.`.trim()); select(null);
+    const treatedParts = applySkins();
+    if (treatedParts) msg(`AI surface treatment applied to ${treatedParts} dimension-driven components. Generated geometry was not used.`);
     $("e3dPrompts").textContent = K.compilePrompts(spec, { C }).map((p) => `[${p.kind}] ${p.prompt}`).join("\n\n");
   }
 
@@ -4915,39 +5137,111 @@ function mountEngine3D({ state, sim, C, E, cylinderGeometry, tint }) {
     $("e3dInfo").innerHTML = bits.filter(Boolean).join("<br>") + "<br><small>*Expansion is a handbook value by material family; the catalog has no expansion field.</small>";
   }
 
-  const V3 = () => new T.Vector3();
-  function pose(theta, e) {
+  function pose(theta, e, telemetry) {
     const th = e > 0.02 ? 0 : theta;
     if (plan.kind === "recip") {
-      const r = plan.r, l = plan.L, st = plan.strokes, lsa = plan.spec.lsa, dur = plan.spec.camDur, lift = plan.spec.camLift, byCyl = new Map(plan.cyls.map((c) => [c.idx, c]));
-      for (const n of nodes.values()) { if(window.EFWorkshopDragging&&window.EFWorkshopDragging(n))continue; const p = n.userData.part, b = n.userData.base, c = byCyl.get(p.cyl), x = p.explode.map((v) => v * e);
-        n.position.set(b.x + x[0], b.y + x[1], b.z + x[2]);
-        if (p.dyn === "crank") n.rotation.x = th;
-        else if (p.dyn === "piston" || p.dyn === "pin") n.position.set(b.x + x[0], K.pistonPos(r, l, th - c.phase) + x[1], x[2]);
-        else if (p.dyn === "rod") { const phi = th - c.phase, pin = K.pinLocal(r, phi), s = K.pistonPos(r, l, phi);
-          n.position.set(b.x + x[0], pin[0] + x[1], pin[1] + x[2]); n.quaternion.setFromUnitVectors(V3().set(0, 1, 0), V3().set(0, s - pin[0], -pin[1]).normalize());
-          if (e > 0.02) { n.position.set(b.x + x[0], x[1], x[2]); n.quaternion.identity(); } }
-        else if (p.dyn === "valve" || p.dyn === "spring") { const lf = K.valveLift(th - c.phase, p.valveKind === "i" ? 360 + lsa : 360 - lsa, dur, lift, st);
-          n.rotation.x = p.tilt; if (p.dyn === "valve") n.position.y = b.y - lf * Math.cos(p.tilt) + x[1]; else n.scale.y = Math.max(0.2, (p.free - lf) / p.free); }
-        else if (p.dyn === "cam") n.rotation.x = th / (st === 2 ? 1 : 2); }
-    } else for (const n of nodes.values()) { if(window.EFWorkshopDragging&&window.EFWorkshopDragging(n))continue; const p = n.userData.part, b = n.userData.base, x = p.explode.map((v) => v * e); n.position.set(b.x + x[0], b.y + x[1], b.z + x[2]);
-      if (p.dyn === "rotor") { n.position.set(b.x + x[0], plan.e * Math.cos(th) + x[1], plan.e * Math.sin(th) + x[2]); n.rotation.x = th / 3; } else if (p.dyn === "eshaft" || p.dyn === "evrotor") n.rotation.x = th; }
+      const r = plan.r, l = plan.L, st = plan.strokes, lsa = plan.spec.lsa, dur = plan.spec.camDur, lift = plan.spec.camLift;
+      for (const n of nodes.values()) { if(window.EFWorkshopDragging&&window.EFWorkshopDragging(n))continue; const p = n.userData.part, b = n.userData.base, c = Number.isInteger(p.cyl) ? plan.cyls[p.cyl] : null, pc = Number.isInteger(p.cyl) ? telemetry?.cylinders[p.cyl] : null, x0 = p.explode[0] * e, x1 = p.explode[1] * e, x2 = p.explode[2] * e;
+        const phi = pc ? pc.localCrankAngleRad : (c ? th - c.phase : th);
+        n.position.set(b.x + x0, b.y + x1, b.z + x2);
+        if (p.dyn === "crank") n.rotation.x = -th;
+        else if (p.dyn === "piston" || p.dyn === "pin") {
+          const pistonY = pc ? pc.pistonDistanceFromCrankM * 1000 : K.pistonPos(r, l, phi);
+          n.position.set(b.x + x0, pistonY + x1, x2);
+        } else if (p.dyn === "rod") {
+          const pinY = r * Math.cos(phi), pinZ = -r * Math.sin(phi);
+          const pistonY = pc ? pc.pistonDistanceFromCrankM * 1000 : K.pistonPos(r, l, phi);
+          n.position.set(b.x + x0, pinY + x1, pinZ + x2);
+          rodDirection.set(0, pistonY - pinY, -pinZ).normalize();
+          n.quaternion.setFromUnitVectors(rodAxis, rodDirection);
+          if (e > 0.02) { n.position.set(b.x + x0, x1, x2); n.quaternion.identity(); }
+        } else if (p.dyn === "valve" || p.dyn === "spring") {
+          const lf = pc
+            ? (p.valveKind === "i" ? pc.intakeValveLiftM : pc.exhaustValveLiftM) * 1000
+            : K.valveLift(phi, p.valveKind === "i" ? 360 + lsa : 360 - lsa, dur, lift, st);
+          n.rotation.x = p.tilt;
+          if (p.dyn === "valve") n.position.y = b.y - lf * Math.cos(p.tilt) + x1;
+          else n.scale.y = Math.max(0.2, (p.free - lf) / p.free);
+        }
+        else if (p.dyn === "cam") n.rotation.x = th / (st === 2 ? 1 : st === 6 ? 3 : 2); }
+    } else for (const n of nodes.values()) { if(window.EFWorkshopDragging&&window.EFWorkshopDragging(n))continue; const p = n.userData.part, b = n.userData.base, x0 = p.explode[0] * e, x1 = p.explode[1] * e, x2 = p.explode[2] * e; n.position.set(b.x + x0, b.y + x1, b.z + x2);
+      if (p.dyn === "rotor") { n.position.set(b.x + x0, plan.e * Math.cos(th) + x1, plan.e * Math.sin(th) + x2); n.rotation.x = th / 3; } else if (p.dyn === "eshaft" || p.dyn === "evrotor") n.rotation.x = th; }
+    for (const [index, glow] of glowByCylinder) {
+      const intensity = telemetry?.cylinders[index]?.combustionIntensity || 0;
+      glow.material.opacity = intensity * 0.82;
+      glow.material.emissiveIntensity = intensity * 4;
+      glow.visible = intensity > 0.01;
+    }
+  }
+
+  function updateFailureVisuals() {
+    const failure = sim.failed;
+    const signature = failure ? `${failure.key}|${failure.cylinderIndex}` : "";
+    if (signature === failureTintSignature) return;
+    for (const [material, color, emissive] of failureMaterials) {
+      material.color.copy(color);
+      if (material.emissive) material.emissive.copy(emissive);
+    }
+    failureMaterials.length = 0;
+    failureTintSignature = signature;
+    if (!failure || failure.cylinderIndex == null) return;
+    const targetDyn = failure.key === "rod" ? "rod" : failure.key === "pin" ? "pin" : "piston";
+    for (const node of nodes.values()) {
+      const part = node.userData.part;
+      if (part.cyl !== failure.cylinderIndex || part.dyn !== targetDyn) continue;
+      node.traverse((object) => {
+        const material = object.material;
+        if (!object.isMesh || !material?.color) return;
+        failureMaterials.push([material, material.color.clone(), material.emissive ? material.emissive.clone() : new T.Color(0)]);
+        material.color.setHex(0xff352e);
+        if (material.emissive) material.emissive.setHex(0x7d0800);
+      });
+    }
+  }
+
+  function buildKey() {
+    const spec = K.snapshot(state.spec);
+    delete spec.boost;
+    delete spec.timingTrim;
+    delete spec.lambda;
+    delete spec.name;
+    return JSON.stringify(spec);
   }
 
   function tick() {
     if (!active) return; raf = requestAnimationFrame(tick);
-    const k = JSON.stringify(state.spec);
+    const k = buildKey();
     if (k !== lastKey) { lastKey = k; clearTimeout(rebuildT); rebuildT = setTimeout(() => { try { build(); if ($("e3dAuto").checked) generateSkins(); } catch (err) { msg("3D build error: " + err.message); console.error(err); } }, 250); }
     if (!plan || !root) { renderer.render(scene, camera); return; }
     const cut = $("e3dCut").value / 100; clipPlane.constant = cut > 0 ? (plan.B || plan.R || 100) * 1.6 * (1 - cut) * 0.001 : 1e6;
-    pose(sim.crank || 0, $("e3dExp").value / 100); if(window.EFWorkshopPose)window.EFWorkshopPose(nodes); ctl.update(); renderer.render(scene, camera);
+    const telemetry = sim.getRenderTelemetry?.();
+    pose(telemetry?.crankAngleRad ?? sim.crank ?? 0, $("e3dExp").value / 100, telemetry);
+    if (telemetry) {
+      root.position.x = Math.max(-0.003, Math.min(0.003, telemetry.blockVibrationVector.x * 0.0000008));
+      root.position.y = Math.max(-0.003, Math.min(0.003, telemetry.blockVibrationVector.y * 0.0000008));
+      root.rotation.z = Math.max(-0.01, Math.min(0.01, telemetry.blockVibrationVector.x * 0.000002));
+    }
+    updateFailureVisuals();
+    if(window.EFWorkshopPose)window.EFWorkshopPose(nodes); ctl.update(); renderer.render(scene, camera);
   }
   function start() { active = true; boot().then(() => { resize(); lastKey = ""; cancelAnimationFrame(raf); tick(); }).catch((e) => { active = false; msg("3D failed to load: " + e.message + " (three.js is fetched from the internet)"); }); }
   function stop() { active = false; cancelAnimationFrame(raf); }
 
+  $("e3dFullscreen").onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (typeof $("e3dStudio").requestFullscreen === "function") await $("e3dStudio").requestFullscreen();
+      else return msg("Immersive view is not supported by this browser.");
+    } catch (e) { msg(`Could not enter immersive view: ${e.message}`); }
+  };
+  document.addEventListener("fullscreenchange", () => {
+    $("e3dFullscreen").textContent = document.fullscreenElement === $("e3dStudio") ? "Exit immersive view" : "Enter immersive view";
+    resize();
+  });
   $("e3dStart").onclick = () => { if (sim.failed) return msg("Engine is broken. Press Rebuild on the Test Bench tab."); sim.start(); };
   $("e3dStop").onclick = () => { sim.stop(); wot = false; sim.throttle = 0; };
   $("e3dWot").onclick = () => { wot = !wot; sim.throttle = wot ? 1 : 0; if (wot && !sim.running && !sim.failed) sim.start(); };
+  $("e3dRepair").onclick = () => $("btnRebuild").click();
   $("e3dReset").onclick = () => { $("e3dExp").value = 0; $("e3dCut").value = 0; build(); };
   $("e3dSkin").onchange = () => build(); $("e3dRes").onchange = () => build(); $("e3dGen").onclick = () => generateSkins();
 
@@ -4960,16 +5254,37 @@ function mountEngine3D({ state, sim, C, E, cylinderGeometry, tint }) {
     build();
   }
   function applySkins() {
-    if (!skins.size || !$("e3dSkin").checked) return;
+    if (!skins.size || !$("e3dSkin").checked) return 0;
+    let treated = 0;
     for (const [kind, rx] of Object.entries(K.SKIN_TARGETS)) { const src = skins.get(kind); if (!src) continue;
+      const sample = new T.Color(0x000000), appearance = { roughness: 0, count: 0 };
+      src.traverse((o) => {
+        if (!o.isMesh) return;
+        const materials = Array.isArray(o.material) ? o.material : [o.material];
+        for (const material of materials) {
+          if (!material?.color) continue;
+          sample.add(material.color);
+          appearance.roughness += Number.isFinite(material.roughness) ? material.roughness : 0.5;
+          appearance.count++;
+        }
+      });
+      if (!appearance.count) continue;
+      sample.multiplyScalar(1 / appearance.count);
+      appearance.roughness /= appearance.count;
       for (const [id, n] of nodes) { if (!rx.test(id)) continue;
-        const size = new T.Box3().setFromObject(n).getSize(V3()), sk = src.clone(true), sb = new T.Box3().setFromObject(sk), ss = sb.getSize(V3()), wrap = new T.Group();
-        sk.position.sub(sb.getCenter(V3())); wrap.add(sk);
-        const longest = (v) => (v.x >= v.y && v.x >= v.z ? "x" : v.y >= v.z ? "y" : "z"), a = longest(size), b = longest(ss);
-        if (a !== b) { if ((a === "x" && b === "y") || (a === "y" && b === "x")) wrap.rotation.z = Math.PI / 2; else wrap.rotation.x = Math.PI / 2; }
-        wrap.scale.setScalar(Math.max(size.x, size.y, size.z) / Math.max(ss.x, ss.y, ss.z) / root.scale.x);
-        wrap.traverse((o) => { if (!o.isMesh) return; const old = o.material, m = skin.get(n.userData.part, plan.spec, sim, "unit"); if (old.map) m.map = old.map; o.material = m; });
-        n.children.forEach((c) => (c.visible = false)); n.add(wrap); } }
+        n.traverse((o) => {
+          if (!o.isMesh || !o.material) return;
+          const materials = Array.isArray(o.material) ? o.material : [o.material];
+          for (const material of materials) {
+            if (!material.color) continue;
+            material.color.lerp(sample, 0.18);
+            if (Number.isFinite(material.roughness)) material.roughness += (appearance.roughness - material.roughness) * 0.15;
+          }
+        });
+        treated++;
+      }
+    }
+    return treated;
   }
   return { rebuild: build, stop };
 }
@@ -5295,11 +5610,22 @@ document.addEventListener("click", (e) => { const go = e.target.closest("[data-g
 // ---------------------------------------------------------------------------
 // Builder
 let analyzeT;
+let physicsRebuildT;
 function onSpecChange(spec, key) {
   state.lastKey = key;
   clearTimeout(analyzeT);
   analyzeT = setTimeout(() => { analyze(); }, 120);
-  if (state.sim) { state.sim.setSpec(spec); }
+  if (!state.sim) return;
+  if (typeof state.sim.setLiveParameters === "function" && (key === "boost" || key === "timingTrim")) {
+    state.sim.spec = spec;
+    state.sim.setLiveParameters({
+      boostPsi: spec.boost,
+      ignitionAdvanceDeg: (Number(spec.timing) || 20) + (Number(spec.timingTrim) || 0),
+    });
+    return;
+  }
+  clearTimeout(physicsRebuildT);
+  physicsRebuildT = setTimeout(() => state.sim.setSpec(spec), 180);
 }
 function analyze() {
   try {
@@ -5333,11 +5659,13 @@ presetSel.addEventListener("change", () => {
   toast(`Loaded ${p.name}`);
 });
 function loadSpec(spec) {
+  clearTimeout(physicsRebuildT);
   state.spec = E.normalizeSpec(spec);
   $("engineName").value = state.spec.name || "My Engine";
   builder.setSpec(state.spec);
   analyze();
   if (state.sim) { state.sim.setSpec(state.spec); state.sim.reset(); }
+  if (state.sim) setIgnitionAdvance((Number(state.spec.timing) || 20) + (Number(state.spec.timingTrim) || 0));
   state.dynoRuns[0] = null;
 }
 $("engineName").addEventListener("input", () => { state.spec.name = $("engineName").value; });
@@ -5354,14 +5682,31 @@ $("fileLoad").addEventListener("change", async () => {
 
 // ---------------------------------------------------------------------------
 // Bench
-state.sim = new BenchSim(state.spec);
+state.sim = window.EngineForgePhysicsRuntime.createBenchSim(state.spec, {
+  EnginePhysics: window.EnginePhysics,
+  E,
+  C,
+  LegacyBenchSim: BenchSim,
+});
 const sim = state.sim;
 const throttleEl = $("throttle"), loadEl = $("load");
 let wotHold = false;
 function setThrottle(v) { throttleEl.value = Math.round(v * 100); $("throttleOut").textContent = `${Math.round(v * 100)}%`; sim.throttle = v; throttleEl.style.setProperty("--pct", `${v * 100}%`); }
 function setLoad(v) { loadEl.value = Math.round(v * 100); $("loadOut").textContent = `${Math.round(v * 100)}%`; sim.load = v; loadEl.style.setProperty("--pct", `${v * 100}%`); }
+function setIgnitionAdvance(degrees) {
+  const value = E.clamp(Math.round(degrees), 0, 60);
+  $("ignitionAdvance").value = value;
+  $("ignitionOut").textContent = `${value}° BTDC`;
+  if (typeof sim.setLiveParameters === "function") sim.setLiveParameters({ ignitionAdvanceDeg: value, boostPsi: state.spec.boost });
+  else {
+    state.spec.timingTrim = value - (Number(state.spec.timing) || 20);
+    sim.setSpec(state.spec);
+    onSpecChange(state.spec, "timingTrim");
+  }
+}
 throttleEl.addEventListener("input", () => { wotHold = false; $("btnWot").classList.remove("active"); setThrottle(throttleEl.value / 100); });
 loadEl.addEventListener("input", () => setLoad(loadEl.value / 100));
+$("ignitionAdvance").addEventListener("input", () => setIgnitionAdvance(+$("ignitionAdvance").value));
 // Throttle snaps back when released unless WOT hold is on (like a real pedal)
 ["pointerup", "touchend", "mouseup"].forEach((ev) => throttleEl.addEventListener(ev, () => { if (!wotHold) setTimeout(() => setThrottle(0), 60); }));
 $("btnStart").addEventListener("click", () => { if (sim.failed) { toast("This engine is broken — press Rebuild first."); return; } sim.start(); soundStartMaybe(); });
@@ -5372,6 +5717,7 @@ $("btnWarm").addEventListener("click", () => { sim.tCoolant = 363.15; sim.tOil =
 $("holdToggle").addEventListener("change", () => { sim.holdRpm = $("holdToggle").checked ? +$("holdRpm").value : 0; });
 $("holdRpm").addEventListener("change", () => { if ($("holdToggle").checked) sim.holdRpm = +$("holdRpm").value; });
 setThrottle(0); setLoad(0);
+setIgnitionAdvance((Number(state.spec.timing) || 20) + (Number(state.spec.timingTrim) || 0));
 
 function fmtTile(label, v, unit, cls = "") { return `<div class="tile ${cls}"><div class="v">${v}</div><div class="k">${label}${unit ? ` · ${unit}` : ""}</div></div>`; }
 function renderTiles() {
@@ -5493,9 +5839,15 @@ function soundUpdate() {
 // ---------------------------------------------------------------------------
 // Main loop
 let last = performance.now();
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now) {
+  if (document.hidden) {
+    last = now;
+    requestAnimationFrame(frame);
+    return;
+  }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  // Simulate at fixed 1 ms substeps for stability
+  // The physical solver accumulates fixed 1/240 s ticks and adapts its crank-angle substeps.
   if (state.tab === "bench" || sim.running || sim.rpm > 1) {
     if (sim.step) sim.step(dt);
   }
